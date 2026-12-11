@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O‘zbekiston bo‘ylab sayohat - Botirov Boburjon</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #3b82f6;
+            --accent: #f59e0b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: rgba(30, 41, 59, 0.9);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            color: var(--accent);
+            margin-bottom: 5px;
+        }
+
+        header .author {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-style: italic;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            background: #182234;
+            gap: 10px;
+            padding: 10px;
+        }
+
+        nav button {
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        nav button:hover, nav button.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        main {
+            flex: 1;
+            max-width: 1000px;
+            width: 100%;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .tab-content {
+            display: none;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .cities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .city-card {
+            background: #0f172a;
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .city-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .city-card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .info-box {
+            margin-top: 20px;
+            padding: 20px;
+            background: #0f172a;
+            border-left: 4px solid var(--accent);
+            border-radius: 6px;
+        }
+
+        .quiz-option {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            background: #0f172a;
+            border: 1px solid var(--primary);
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+
+        .quiz-option:hover {
+            background: var(--primary);
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: #182234;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🇺🇿 O‘zbekiston bo‘ylab sayohat</h1>
+        <div class="author">Muallif: Botirov Boburjon</div>
+    </header>
+
+    <nav>
+        <button class="active" onclick="openTab('travel')">Shaharlar bo'ylab sayohat</button>
+        <button onclick="openTab('quiz')">Sayohat testi (O'yin)</button>
+    </nav>
+
+    <main>
+        <!-- 1-TAB: Shaharlar -->
+        <section id="travel" class="tab-content active">
+            <h2>Tarixiy shaharlar xaritasi</h2>
+            <p style="color: var(--text-muted);">Sayohat qilish va ma'lumot olish uchun shaharni tanlang:</p>
+            
+            <div class="cities-grid" id="cities-container"></div>
+            <div class="info-box" id="city-info">
+                <h3>Shaharni tanlang</h3>
+                <p>Ushbu shahar haqida ma'lumot va diqqatga sazovor joylar shu yerda ko'rinadi.</p>
+            </div>
+        </section>
+
+        <!-- 2-TAB: Quiz -->
+        <section id="quiz" class="tab-content">
+            <h2>O'zbekiston Obidalari va Tarixi Testi</h2>
+            <div id="quiz-container">
+                <p id="quiz-question" style="font-size: 1.2rem; margin-bottom: 15px;"></p>
+                <div id="quiz-options"></div>
+                <p id="quiz-score" style="margin-top: 15px; font-weight: bold; color: var(--accent);"></p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        &copy; O‘zbekiston bo‘ylab sayohat. Muallif: <strong>Botirov Boburjon</strong>
+    </footer>
+
+    <script>
+        const citiesData = [
+            { name: "Samarqand", icon: "🕌", desc: "Sharq gavhari. Registon maydoni, Go'ri Amir maqbarasi va Shohi Zinda kabi muazzam obidalar joylashgan." },
+            { name: "Buxoro", icon: "🏰", desc: "Ochiq osmon ostidagi muzey. Arq qal'asi, Kalon minorasi va Labi Hovuz majmuasi bilan mashhur." },
+            { name: "Xiva", icon: "🏛️", desc: "Tarixiy Ichan Qal'a shahri. Kalta Minor va Tash Hovli saroyi saqlanib qolgan." },
+            { name: "Toshkent", icon: "🏙️", desc: "O'zbekiston poytaxti. Chorsu bozori, Hazrati Imom majmuasi va go'zal metropoliteni bilan tanilgan." },
+            { name: "Qo'qon", icon: "👑", desc: "Qo'qon xonligining poytaxti. Xudoyorxon saroyi va Jome masjidi mavjud." }
+        ];
+
+        const container = document.getElementById('cities-container');
+        citiesData.forEach(city => {
+            const card = document.createElement('div');
+            card.className = 'city-card';
+            card.onclick = () => showCityInfo(city);
+            card.innerHTML = `
+                <div class="icon">${city.icon}</div>
+                <h3>${city.name}</h3>
+            `;
+            container.appendChild(card);
+        });
+
+        function showCityInfo(city) {
+            document.getElementById('city-info').innerHTML = `
+                <h3>${city.icon} ${city.name}</h3>
+                <p style="margin-top: 8px;">${city.desc}</p>
+            `;
+        }
+
+        function openTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        const quizData = [
+            { q: "Registon maydoni qaysi shaharda joylashgan?", options: ["Buxoro", "Samarqand", "Xiva", "Toshkent"], correct: 1 },
+            { q: "Ichan Qal'a majmuasi qaysi shaharda?", options: ["Xiva", "Qo'qon", "Samarqand", "Termiz"], correct: 0 },
+            { q: "Kalon minorasi qaysi tarixiy shahrimizda joylashgan?", options: ["Toshkent", "Buxoro", "Shahrisabz", "Andijon"], correct: 1 },
+            { q: "Xudoyorxon saroyi qaysi shaharda joylashgan?", options: ["Qo'qon", "Namangan", "Buxoro", "Xiva"], correct: 0 }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+
+        function loadQuiz() {
+            const q = quizData[currentQ];
+            document.getElementById('quiz-question').innerText = q.q;
+            const optionsBox = document.getElementById('quiz-options');
+            optionsBox.innerHTML = '';
+
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-option';
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    if (i === q.correct) score += 10;
+                    currentQ++;
+                    if (currentQ < quizData.length) {
+                        loadQuiz();
+                    } else {
+                        document.getElementById('quiz-container').innerHTML = `
+                            <h3>Sayohat yakunlandi!</h3>
+                            <p style="margin-top: 10px;">Sizning to'plagan ballingiz: <strong>${score}</strong></p>
+                            <button class="quiz-option" style="margin-top:20px; text-align:center;" onclick="restartQuiz()">Qayta o'ynash</button>
+                        `;
+                    }
+                };
+                optionsBox.appendChild(btn);
+            });
+            document.getElementById('quiz-score').innerText = `Joriy ball: ${score}`;
+        }
+
+        function restartQuiz() {
+            currentQ = 0;
+            score = 0;
+            document.getElementById('quiz-container').innerHTML = `
+                <p id="quiz-question" style="font-size: 1.2rem; margin-bottom: 15px;"></p>
+                <div id="quiz-options"></div>
+                <p id="quiz-score" style="margin-top: 15px; font-weight: bold; color: var(--accent);"></p>
+            `;
+            loadQuiz();
+        }
+
+        loadQuiz();
+    </script>
+</body>
+</html>
